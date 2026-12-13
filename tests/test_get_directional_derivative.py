@@ -57,3 +57,18 @@ def test_get_directional_derivative():
     fmu.terminate()
     fmu.freeInstance()
     rmtree(unzipdir)
+
+
+def test_fmi3_sensitivity_lengths():
+    from unittest.mock import Mock
+    from fmpy.fmi3 import FMU3Slave
+
+    fmu = Mock()
+    directional = FMU3Slave.getDirectionalDerivative
+    adjoint = FMU3Slave.getAdjointDerivative
+
+    assert len(directional(fmu, [1], [2, 3], [1., 0.])) == 1
+    assert len(adjoint(fmu, [1], [2, 3], [1.])) == 2
+    assert len(adjoint(fmu, [1, 2], [3], [1., 0.])) == 1
+    assert len(adjoint(fmu, [1], [2], [1.], nSensitivity=4)) == 4
+    assert len(directional(fmu, [1], [2], [1.], nSensitivity=3)) == 3

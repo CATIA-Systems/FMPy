@@ -1635,10 +1635,11 @@ class _FMU3(_FMU):
             unknowns      list of value references of the unknowns
             knowns        list of value references of the knowns
             seed          list of delta values (one per known)
-            nSensitivity  length of sensitivity
+            nSensitivity  number of sensitivity values (defaults to len(unknowns))
+                          For array unknowns, pass the total number of scalar elements.
 
         Returns:
-            sensitivity  list of the partial derivatives (one per unknown)
+            sensitivity  list of the partial derivatives (one per unknown element)
         """
 
         unknowns = (fmi3ValueReference * len(unknowns))(*unknowns)
@@ -1676,8 +1677,9 @@ class _FMU3(_FMU):
         Parameters:
             unknowns      list of value references of the unknowns
             knowns        list of value references of the knowns
-            seed          list of delta values (one per known)
-            nSensitivity  length of sensitivity
+            seed          list of delta values (one per unknown element)
+            nSensitivity  number of sensitivity values (defaults to len(knowns))
+                          For array knowns, pass the total number of scalar elements.
 
         Returns:
             sensitivity   list of the partial derivatives
@@ -1688,7 +1690,7 @@ class _FMU3(_FMU):
         seed = (fmi3Float64 * len(seed))(*seed)
 
         if nSensitivity is None:
-            nSensitivity = len(unknowns)
+            nSensitivity = len(knowns)
 
         sensitivity = (fmi3Float64 * nSensitivity)()
 

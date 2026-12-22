@@ -858,12 +858,16 @@ def create_cmake_project(filename, project_dir):
 
     sources = ['sources/' + file for file in source_file_set.sourceFiles]
 
+    include_dirs = ['"' + str((root / "c-code").absolute().as_posix()) + '"']
+    for include_dir in source_file_set.includeDirectories:
+        include_dirs.append('"${CMAKE_CURRENT_SOURCE_DIR}/sources/' + Path(include_dir).as_posix() + '"')
+
     # substitute the variables
     txt = txt.replace('%FMI_VERSION%', model_description.fmiVersion[0])
     txt = txt.replace('%MODEL_NAME%', model_description.modelName)
     txt = txt.replace('%MODEL_IDENTIFIER%', build_configuration.modelIdentifier)
     txt = txt.replace('%DEFINITIONS%', ' '.join(definitions))
-    txt = txt.replace('%INCLUDE_DIRS%', '"' + str((root / "c-code").absolute().as_posix()) + '"')
+    txt = txt.replace('%INCLUDE_DIRS%', '\n    '.join(include_dirs))
     txt = txt.replace('%SOURCES%', ' '.join(sources))
     txt = txt.replace('%RESOURCES%', '\n    '.join('"' + r + '"' for r in resources))
 

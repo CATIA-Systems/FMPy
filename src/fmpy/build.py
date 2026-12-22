@@ -48,11 +48,15 @@ def create_cmake_settings(
     if cmake_options is None:
         cmake_options = dict()
 
-    include_dirs = [(unzipdir / 'sources').as_posix()]
-
     model_description = read_model_description(unzipdir)
 
     source_file_set = model_description.buildConfigurations[0].sourceFileSets[0]
+
+    include_dirs = [(unzipdir / 'sources').as_posix()]
+    for include_dir in source_file_set.includeDirectories:
+        path = (unzipdir / 'sources' / include_dir).as_posix()
+        if path not in include_dirs:
+            include_dirs.append(path)
 
     languages = {
         "C89": ("CMAKE_C_STANDARD", "90"),

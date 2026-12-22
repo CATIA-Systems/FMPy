@@ -57,3 +57,39 @@ def test_get_directional_derivative():
     fmu.terminate()
     fmu.freeInstance()
     rmtree(unzipdir)
+
+
+def test_fmi3_provides_directional_derivatives(tmp_path):
+    from fmpy.model_description import write_model_description
+
+    xml = """<?xml version="1.0" encoding="UTF-8"?>
+<fmiModelDescription fmiVersion="3.0" modelName="VanDerPol" instantiationToken="{VanDerPol}">
+  <ModelExchange modelIdentifier="VanDerPol" providesDirectionalDerivatives="true"/>
+  <CoSimulation modelIdentifier="VanDerPol" providesDirectionalDerivatives="1"/>
+  <ScheduledExecution modelIdentifier="VanDerPol" providesDirectionalDerivatives="false"/>
+  <ModelVariables>
+    <Float64 name="time" valueReference="0" causality="independent" variability="continuous"/>
+    <Float64 name="x0" valueReference="1" causality="output" initial="exact" start="2"/>
+  </ModelVariables>
+  <ModelStructure>
+    <Output valueReference="1"/>
+  </ModelStructure>
+</fmiModelDescription>
+"""
+    md_path = tmp_path / "modelDescription.xml"
+    md_path.write_text(xml, encoding="utf-8")
+
+    md = read_model_description(str(md_path), validate=True)
+    assert md.modelExchange.providesDirectionalDerivative is True
+    assert md.coSimulation.providesDirectionalDerivative is True
+    assert md.scheduledExecution.providesDirectionalDerivative is False
+
+    md.scheduledExecution.providesDirectionalDerivative = True
+    out_path = tmp_path / "roundtrip.xml"
+    write_model_description(md, out_path)
+
+    roundtrip = read_model_description(str(out_path), validate=True)
+    assert roundtrip.modelExchange.providesDirectionalDerivative is True
+    assert roundtrip.coSimulation.providesDirectionalDerivative is True
+    assert roundtrip.scheduledExecution.providesDirectionalDerivative is True
+

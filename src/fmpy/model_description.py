@@ -654,24 +654,25 @@ def read_model_description(filename: str | PathLike | IO, validate: bool = True,
 
     else:
 
-        def get_fmu_state_attributes(element, object):
+        def get_fmi3_interface_attributes(element, object):
             object.canGetAndSetFMUstate = element.get('canGetAndSetFMUState') in {'true', '1'}
             object.canSerializeFMUstate = element.get('canSerializeFMUState') in {'true', '1'}
+            object.providesDirectionalDerivative = element.get('providesDirectionalDerivatives') in {'true', '1'}
 
         for me in root.findall('ModelExchange'):
             modelDescription.modelExchange = ModelExchange()
             _copy_attributes(me, modelDescription.modelExchange)
-            get_fmu_state_attributes(me, modelDescription.modelExchange)
+            get_fmi3_interface_attributes(me, modelDescription.modelExchange)
 
         for cs in root.findall('CoSimulation'):
             modelDescription.coSimulation = CoSimulation()
             _copy_attributes(cs, modelDescription.coSimulation)
-            get_fmu_state_attributes(cs, modelDescription.coSimulation)
+            get_fmi3_interface_attributes(cs, modelDescription.coSimulation)
 
         for se in root.findall('ScheduledExecution'):
             modelDescription.scheduledExecution = ScheduledExecution()
             _copy_attributes(se, modelDescription.scheduledExecution)
-            get_fmu_state_attributes(se, modelDescription.scheduledExecution)
+            get_fmi3_interface_attributes(se, modelDescription.scheduledExecution)
 
     # build configurations
     if is_fmi2:
@@ -1312,7 +1313,7 @@ def _write_fmi3_model_description(model_description: ModelDescription, path: Pat
         ("canBeInstantiatedOnlyOncePerProcess", False),
         # ("canGetAndSetFMUstate", False),
         # ("canSerializeFMUstate", False),
-        ("providesDirectionalDerivative", False),
+        # ("providesDirectionalDerivative", False),
         ("providesAdjointDerivatives", False),
         ("providesPerElementDependencies", False),
     ]
@@ -1328,6 +1329,8 @@ def _write_fmi3_model_description(model_description: ModelDescription, path: Pat
             ModelExchange.set("canGetAndSetFMUState", "true")
         if model_description.modelExchange.canSerializeFMUstate:
             ModelExchange.set("canSerializeFMUState", "true")
+        if model_description.modelExchange.providesDirectionalDerivative:
+            ModelExchange.set("providesDirectionalDerivatives", "true")
 
     if model_description.coSimulation is not None:
         CoSimulation = SubElement(root, "CoSimulation")
@@ -1347,6 +1350,8 @@ def _write_fmi3_model_description(model_description: ModelDescription, path: Pat
             CoSimulation.set("canGetAndSetFMUState", "true")
         if model_description.coSimulation.canSerializeFMUstate:
             CoSimulation.set("canSerializeFMUState", "true")
+        if model_description.coSimulation.providesDirectionalDerivative:
+            CoSimulation.set("providesDirectionalDerivatives", "true")
 
     if model_description.scheduledExecution is not None:
         ScheduledExecution = SubElement(root, "ScheduledExecution")
@@ -1355,6 +1360,8 @@ def _write_fmi3_model_description(model_description: ModelDescription, path: Pat
             ScheduledExecution.set("canGetAndSetFMUState", "true")
         if model_description.scheduledExecution.canSerializeFMUstate:
             ScheduledExecution.set("canSerializeFMUState", "true")
+        if model_description.scheduledExecution.providesDirectionalDerivative:
+            ScheduledExecution.set("providesDirectionalDerivatives", "true")
 
     if model_description.unitDefinitions:
         UnitDefinitions = SubElement(root, "UnitDefinitions")
